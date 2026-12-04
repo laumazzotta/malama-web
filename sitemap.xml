@@ -80,6 +80,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://malama.com.ar/en/email-marketing.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://malama.com.ar/email-marketing.html"/>
   </url>
+  <!-- hotelería: oculto por ahora
   <url>
     <loc>https://malama.com.ar/hoteleria.html</loc>
     <lastmod>2026-11-11</lastmod>
@@ -96,4 +97,5 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://malama.com.ar/en/hoteleria.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://malama.com.ar/hoteleria.html"/>
   </url>
+  -->
 </urlset>
