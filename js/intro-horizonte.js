@@ -69,6 +69,9 @@
   for (let i = 0; i < 4; i++) PASOS.push(SOL[i] - 0.05 + PINTA, (i < 3 ? SAL[i] - 0.05 : SOL[i] + 1.3) + PINTA);
   // pantallas de scroll por paso (la altura de la sección en el CSS sale de esto)
   const TRAMO = 0.85, PRIMERO = 0.12;
+  // ritmo de reproducción: VEL_BASE = velocidad normal (1 = tiempo real);
+  // si el destino queda a más de VEL_UMBRAL segundos, acelera VEL_ALCANCE por segundo de diferencia
+  const VEL_BASE = 1, VEL_UMBRAL = 4, VEL_ALCANCE = 1.2;
 
   // ---------- SVG ----------
   const el = (tag, attrs, padre) => {
@@ -270,7 +273,11 @@
     const dif = meta - t;
     if (reducido) t = meta;
     else if (Math.abs(dif) > 0.0005) {
-      const vel = Math.max(1.45, Math.abs(dif) * 2.4);
+      // Velocidad de reproducción (segundos de línea de tiempo por segundo real).
+      // En un paso normal va casi a tiempo real; solo acelera si el usuario
+      // saltó varios pasos de golpe, para no quedar muy atrás del scroll.
+      const a = Math.abs(dif);
+      const vel = a > VEL_UMBRAL ? VEL_BASE + (a - VEL_UMBRAL) * VEL_ALCANCE : VEL_BASE;
       t += Math.sign(dif) * Math.min(Math.abs(dif), vel * dt);
     } else t = meta;
     dibujar(t);
