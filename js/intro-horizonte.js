@@ -18,6 +18,7 @@
   const escena = raiz.querySelector('.hz-escena');
   const svg = raiz.querySelector('.hz-svg');
   const hero = raiz.querySelector('.hz-hero');
+  const titulo = hero.querySelector('h2');
   const lineas = Array.from(raiz.querySelectorAll('.hz-l > span'));
   const sub = raiz.querySelector('.hz-sub');
   const baja = raiz.querySelector('.hz-baja');
@@ -53,12 +54,21 @@
   };
 
   // ---------- línea de tiempo ----------
-  // cambios de problema: [segundo en que empieza, índice que entra]
-  const SW = [[6.6, 1], [9.0, 2], [11.4, 3]];
-  // puntos de reposo: portada, y cada problema ya acomodado
-  const REPOSO = [1.9, 6.55, 8.95, 11.35, 13.7];
-  // tramos de scroll, en pantallas: despegue continuo y luego un umbral por problema
-  const DESPEGUE = 1.4, TRAMO = 1.1;
+  // Cada problema tiene tres momentos: entra el texto (ENT), entra la solución
+  // (SOL) y se va para dar paso al siguiente (SAL). Tiempos en segundos.
+  const ENT = [], SOL = [], SAL = [];
+  for (let i = 0, e = 4.35; i < 4; i++) {
+    ENT.push(e); SOL.push(e + 1.35); SAL.push(i < 3 ? e + 2.65 : 99); e += 3.15;
+  }
+  const SW = SAL.slice(0, 3);
+  // El pintado de "no existe" dura PINTA segundos y va antes de todo lo demás
+  const PINTA = 1.1;
+  // Pasos de scroll: portada en blanco, "no existe" pintado, y por cada
+  // problema: texto solo, texto + solución. Cada scroll lleva al paso siguiente.
+  const PASOS = [1.9, 1.9 + PINTA];
+  for (let i = 0; i < 4; i++) PASOS.push(SOL[i] - 0.05 + PINTA, (i < 3 ? SAL[i] - 0.05 : SOL[i] + 1.3) + PINTA);
+  // pantallas de scroll por paso (la altura de la sección en el CSS sale de esto)
+  const TRAMO = 0.85, PRIMERO = 0.12;
 
   // ---------- SVG ----------
   const el = (tag, attrs, padre) => {
@@ -151,9 +161,13 @@
   }
 
   // ---------- dibujo de un instante ----------
-  const indice = (t) => SW.reduce((a, [s]) => a + k(t, s, 0.9, inout), 0);
-  function dibujar(t) {
+  const indice = (t) => SW.reduce((a, s) => a + k(t, s, 0.9, inout), 0);
+  function dibujar(tReal) {
     const { movil, hy, HX, P, hund, caminos } = G;
+    // "no existe" se pinta entre 1,9 y 1,9 + PINTA; mientras tanto el resto queda quieto
+    const pinta = k(tReal, 1.9, PINTA, inout);
+    titulo.style.setProperty('--hz-pinta', pinta.toFixed(4));
+    const t = tReal <= 1.9 ? tReal : Math.max(1.9, tReal - PINTA);
     // portada
     const sale = k(t, 2.4, 1.1, inout);
     lineas.forEach((s, j) => { s.style.transform = `translateY(${((1 - k(t, 0.05 + j * 0.1, 0.9)) * 105).toFixed(2)}%)`; });
@@ -213,7 +227,7 @@
     });
     // problemas
     pasos.forEach((ps, i) => {
-      const ent = i === 0 ? 4.35 : SW[i - 1][0] + 0.5, sal = i < SW.length ? SW[i][0] : 99;
+      const ent = ENT[i], sal = SAL[i];
       const ein = k(t, ent, 1.0), eout = k(t, sal, 0.55, inout);
       const visible = ein > 0 && eout < 1;
       ps.el.classList.toggle('visible', visible);
@@ -227,7 +241,7 @@
       ps.det.style.opacity = dIn * (1 - eout);
       ps.det.style.transform = `translateY(${((1 - dIn) * 18 - eout * 24).toFixed(1)}px)`;
       ps.det.style.filter = eout > 0.001 ? `blur(${(eout * 6).toFixed(2)}px)` : 'none';
-      const cIn = k(t, ent + 0.2, 1.1);
+      const cIn = k(t, SOL[i], 1.1);
       ps.sol.style.opacity = cIn * (1 - eout);
       ps.sol.style.transform = `translateY(${((1 - cIn) * 40 - eout * 40).toFixed(1)}px) scale(${(0.97 + 0.03 * cIn).toFixed(4)})`;
       const bl = (1 - cIn) * 10 + eout * 8;
@@ -243,18 +257,12 @@
     const H = G.H;
     if (!arranco && r.top < window.innerHeight * 0.55 && r.bottom > 0) arranco = true;
     const u = -r.top / H; // pantallas recorridas desde que la escena se fija
-    if (u <= 0) return arranco ? REPOSO[0] : 0;
-    if (reducido) {
-      if (u < DESPEGUE * 0.5) return REPOSO[0];
-      return REPOSO[1 + (u < DESPEGUE ? 0 : Math.min(3, Math.floor((u - DESPEGUE) / TRAMO)))];
-    }
-    if (u < DESPEGUE) return REPOSO[0] + (u / DESPEGUE) * (REPOSO[1] - REPOSO[0]);
-    const n = Math.min(3, Math.floor((u - DESPEGUE) / TRAMO));
-    return REPOSO[1 + n];
+    if (u < PRIMERO) return arranco || reducido ? PASOS[0] : 0;
+    return PASOS[Math.min(PASOS.length - 1, 1 + Math.floor((u - PRIMERO) / TRAMO))];
   }
 
   // ---------- bucle ----------
-  let t = reducido ? REPOSO[0] : 0, ultimo = 0, corriendo = false, visible = false;
+  let t = reducido ? PASOS[0] : 0, ultimo = 0, corriendo = false, visible = false;
   function cuadro(ahora) {
     const dt = ultimo ? Math.min(0.05, (ahora - ultimo) / 1000) : 0.016;
     ultimo = ahora;
