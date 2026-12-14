@@ -45,6 +45,7 @@
 }
 @media (max-width:900px){
   .wheel-grid{grid-template-columns:1fr;}
+  .wheel-svg{order:-1;} /* en celular la rueda va antes de la descripción de las etapas */
   .wheel-split{grid-template-columns:1fr;}
   .wheel-close{font-size:24px;}
 }
