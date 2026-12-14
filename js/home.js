@@ -177,6 +177,18 @@
       rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
     };
 
+    /* las fotos tienen loading="lazy" (no bajan al abrir la página), pero dentro de la banda
+       el navegador solo pide las que ya entraron a la franja visible: al acercarse la sección
+       se piden todas, así ninguna aparece en blanco cuando entra deslizándose */
+    if ('IntersectionObserver' in window) {
+      var cerca = new IntersectionObserver(function (entradas) {
+        if (!entradas.some(function (e) { return e.isIntersecting; })) return;
+        document.querySelectorAll('.mq-shot img[loading="lazy"]').forEach(function (img) { img.loading = 'eager'; });
+        cerca.disconnect();
+      }, { rootMargin: '800px 0px' });
+      cerca.observe(rail1);
+    }
+
     bands.forEach(bindBand);
     layout();
     if (mqMobile.addEventListener) mqMobile.addEventListener('change', layout);

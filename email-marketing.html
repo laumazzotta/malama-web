@@ -2,13 +2,22 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-TYWQ83YSZ0"></script>
+<!-- Google tag (gtag.js): los datos se encolan desde el principio, pero el script (~180 KB)
+     se descarga recién cuando la página terminó de cargar, para no competir con el contenido -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-TYWQ83YSZ0');
+  window.addEventListener('load', function () {
+    var cargar = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-TYWQ83YSZ0';
+      document.head.appendChild(s);
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(cargar, { timeout: 2000 }); else setTimeout(cargar, 1);
+  });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0C0A11">
@@ -91,9 +100,8 @@
   ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&amp;family=Josefin+Slab:wght@400&amp;display=swap">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fuentes.css">
 <style>
   :root{
     --text:#F1F1F1;--text-2:#C5C5C5;
@@ -409,11 +417,11 @@
 <link rel="stylesheet" href="css/nav-dropdown.css">
 <!-- componente: idioma -->
 <link rel="stylesheet" href="css/idioma.css">
-<link rel="stylesheet" href="css/bloques-ia.css">
 <link rel="alternate" hreflang="es" href="https://malama.com.ar/email-marketing.html">
 <link rel="alternate" hreflang="en" href="https://malama.com.ar/en/email-marketing.html">
 <link rel="alternate" hreflang="x-default" href="https://malama.com.ar/email-marketing.html">
 <!-- /componente: idioma -->
+<link rel="stylesheet" href="css/bloques-ia.css">
 </head>
 <body>
 <div style="width: 100%; background: #0C0A11;">
@@ -421,7 +429,7 @@
   <!-- componente: navbar -->
   <nav class="nav">
     <a class="nav-brand" href="index.html" aria-label="Malama Digital — inicio">
-      <img src="assets/6cf5cf5d000fcc0f9f12cae9b76b6fcc.svg" alt="">
+      <img src="assets/4d94316ec2d1e244dead14e666ae1bd9.svg" alt="">
       <span>Malama</span>
     </a>
     <div class="nav-links"><div class="nav-dd"><a class="nav-dd-trigger" href="index.html#servicios" aria-haspopup="true" aria-expanded="false">Servicios <svg class="nav-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a><div class="nav-dd-menu"><div class="nav-dd-menu-inner"><a href="diseno-web.html">Diseño y desarrollo web</a><a href="ecommerce.html">E-commerce</a><a href="email-marketing.html">Email marketing</a><a href="branding.html">Branding</a><!-- oculto por ahora: <a href="hoteleria.html">Soluciones para hotelería</a> --></div></div></div>
@@ -443,7 +451,7 @@
   <!-- componente: menu-mobile -->
   <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menú" aria-hidden="true">
     <div class="mobile-menu-head">
-      <a class="nav-brand" href="index.html" data-menu-close><img src="assets/6cf5cf5d000fcc0f9f12cae9b76b6fcc.svg" alt=""><span>Malama</span></a>
+      <a class="nav-brand" href="index.html" data-menu-close><img src="assets/4d94316ec2d1e244dead14e666ae1bd9.svg" alt=""><span>Malama</span></a>
       <div class="lang-switch" role="group" aria-label="Idioma">
         <span class="lang-on" aria-current="true">ES</span>
         <a href="en/email-marketing.html" hreflang="en" lang="en" aria-label="English version">EN</a>
@@ -579,7 +587,7 @@
   </section>
 
   <section class="cta" id="contacto">
-    <img src="assets/6cf5cf5d000fcc0f9f12cae9b76b6fcc.svg" alt="">
+    <img src="assets/4d94316ec2d1e244dead14e666ae1bd9.svg" alt="">
     <h2>¿Empezamos?</h2>
     <p>Contame qué vendés y qué querés lograr, y te escribo con los próximos pasos y una propuesta de alcance.</p>
     <div class="form-card">
@@ -635,7 +643,7 @@
     <div class="footer-top">
       <div class="footer-brand">
         <div class="footer-lockup">
-          <img src="assets/6cf5cf5d000fcc0f9f12cae9b76b6fcc.svg" alt="Malama Digital">
+          <img src="assets/4d94316ec2d1e244dead14e666ae1bd9.svg" alt="Malama Digital">
           <span class="footer-wordmark">
             <span class="w1">MALAMA</span>
             <span class="w2">digital</span>
@@ -682,8 +690,8 @@
   <!-- /componente: footer -->
 
 </div>
-<script src="js/vendor/gsap.min.js" defer></script>
-<script src="js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/vendor/gsap-3.15.1/gsap.min.js" defer></script>
+<script src="js/vendor/gsap-3.15.1/ScrollTrigger.min.js" defer></script>
 <script src="js/animaciones.js" defer></script>
 <script src="js/landing.js" defer></script>
 <script src="js/landing-nav.js" defer></script>

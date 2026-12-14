@@ -1,0 +1,17 @@
+# Caché del navegador (Netlify). Por defecto Netlify pide revalidar cada archivo en
+# cada visita; en celular eso suma una consulta al servidor por archivo y por página.
+#
+# Estos archivos se guardan un año porque su contenido no cambia sin cambiar el nombre:
+# - assets/: nombres únicos por contenido. Si se reemplaza una imagen, va con nombre nuevo.
+# - fonts/: las fuentes del sitio.
+# - js/vendor/: librerías en una carpeta con su versión (gsap-3.15.1/).
+# Los HTML, CSS y JS propios quedan como antes (se revalidan), así cada deploy se ve al instante.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

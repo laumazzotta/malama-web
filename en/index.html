@@ -2,13 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-TYWQ83YSZ0"></script>
+<!-- Google tag (gtag.js): los datos se encolan desde el principio, pero el script (~180 KB)
+     se descarga recién cuando la página terminó de cargar, para no competir con el contenido -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-TYWQ83YSZ0');
+  window.addEventListener('load', function () {
+    var cargar = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-TYWQ83YSZ0';
+      document.head.appendChild(s);
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(cargar, { timeout: 2000 }); else setTimeout(cargar, 1);
+  });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0C0A11">
@@ -73,9 +82,8 @@
   ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&amp;family=Josefin+Slab:wght@400&amp;display=swap">
+<link rel="preload" href="../fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fuentes.css">
 <style>
   :root{
     --ink-on-gradient:#F1F1F1;
@@ -515,12 +523,12 @@
 <link rel="stylesheet" href="../css/nav-dropdown.css">
 <!-- componente: idioma -->
 <link rel="stylesheet" href="../css/idioma.css">
-<link rel="stylesheet" href="../css/bloques-ia.css">
-<link rel="stylesheet" href="../css/intro-horizonte.css">
 <link rel="alternate" hreflang="es" href="https://malama.com.ar/">
 <link rel="alternate" hreflang="en" href="https://malama.com.ar/en/">
 <link rel="alternate" hreflang="x-default" href="https://malama.com.ar/">
 <!-- /componente: idioma -->
+<link rel="stylesheet" href="../css/bloques-ia.css">
+<link rel="stylesheet" href="../css/intro-horizonte.css">
 </head>
 <body>
 <div class="page">
@@ -530,7 +538,7 @@
   <!-- componente: navbar -->
   <nav class="nav">
     <a class="nav-brand" href="#top" aria-label="Malama Digital home">
-      <img src="../assets/6cf5cf5d000fcc0f9f12cae9b76b6fcc.svg" alt="">
+      <img src="../assets/4d94316ec2d1e244dead14e666ae1bd9.svg" alt="">
       <span>Malama</span>
     </a>
     <div class="nav-links"><div class="nav-dd"><a class="nav-dd-trigger" href="#servicios" aria-haspopup="true" aria-expanded="false">Services <svg class="nav-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a><div class="nav-dd-menu"><div class="nav-dd-menu-inner"><a href="diseno-web.html">Web design &amp; development</a><a href="ecommerce.html">E-commerce</a><a href="email-marketing.html">Email marketing</a><a href="branding.html">Branding</a><!-- oculto por ahora: <a href="hoteleria.html">Hotels &amp; vacation rentals</a> --></div></div></div>
@@ -551,7 +559,7 @@
   <!-- componente: menu-mobile -->
   <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
     <div class="mobile-menu-head">
-      <a class="nav-brand" href="#top" data-menu-close><img src="../assets/6cf5cf5d000fcc0f9f12cae9b76b6fcc.svg" alt=""><span>Malama</span></a>
+      <a class="nav-brand" href="#top" data-menu-close><img src="../assets/4d94316ec2d1e244dead14e666ae1bd9.svg" alt=""><span>Malama</span></a>
       <div class="lang-switch" role="group" aria-label="Language">
         <a href="../index.html" hreflang="es" lang="es" aria-label="Versión en español">ES</a>
         <span class="lang-on" aria-current="true">EN</span>
@@ -612,7 +620,7 @@
             </linearGradient>
           </defs>
         </svg>
-        <img class="mark" src="../assets/045e8aa836b1b2bfb393e6b98e3b8e7f.svg" alt="Malama Digital logo mark">
+        <img class="mark" src="../assets/763e77c3c602a3b39ba452d2608f4274.svg" alt="Malama Digital logo mark">
         <span class="trail t1"></span>
         <span class="trail t2"></span>
         <span class="trail t3"></span>
@@ -797,7 +805,7 @@
         </svg>
         <div class="about-bar" aria-hidden="true" style="position: absolute; z-index: 3; left: -72px; bottom: 62px; width: 182px; height: 12px; border-radius: 999px; background-image: linear-gradient(90deg, #AB05F2, #7D07F2, #5207F2, #23D9B7, #5207F2, #7D07F2, #AB05F2); transform: rotate(-8deg);"></div>
         <div style="position: relative; z-index: 1; aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; background: #141120; box-shadow: 0 44px 90px -40px rgba(0,0,0,.95), inset 0 0 0 1.5px rgba(241,241,241,.12);">
-          <img src="../assets/bfef3178f8154176af88311903a0b791.jpg" alt="Laura from Malama Digital working at a laptop" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block;">
+          <img loading="lazy" decoding="async" width="400" height="500" src="../assets/eea24aa0f9b072acd8eb6b00f7aab3a9.webp" alt="Laura from Malama Digital working at a laptop" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block;">
           <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(152deg, rgba(171,5,242,.30), rgba(82,7,242,.06) 50%, rgba(35,217,183,.26)); mix-blend-mode: soft-light;"></div>
           <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(12,10,17,.50), rgba(12,10,17,0) 42%);"></div>
         </div>
@@ -838,84 +846,84 @@
       <div class="mq-vp" data-mq-rail="">
         <div class="mq-track" data-mq-track="">
         <a class="mq-item" href="https://altuelodge.com/" target="_blank" rel="noopener">
-          <div class="mq-shot"><img src="../assets/8e7dccb1f047a2608655b485b02fff9e.jpg" alt="Altué Lodge website homepage" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/752902e3f08e83c4e4b00cb6833891a6.webp" alt="Altué Lodge website homepage" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">Altué Lodge</span><span class="mq-tag">Website</span><span class="mq-tag">Branding</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://haraslanora.netlify.app/" target="_blank" rel="noopener">
-          <div class="mq-shot"><img src="../assets/35126c83df0efd6f3b874950a8a6ea65.jpg" alt="Haras La Nora website homepage" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/23ac9e95f36a4b071e453db5ff980130.webp" alt="Haras La Nora website homepage" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">Haras La Nora</span><span class="mq-tag">Website</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://gmrsuspensiones.com/" target="_blank" rel="noopener">
-          <div class="mq-shot"><img src="../assets/29ee4431e3b28cd9bae87834a61155cb.jpg" alt="GMR Suspensiones website homepage" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/934d381be42917cfec9596318cc2243f.webp" alt="GMR Suspensiones website homepage" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">GMR Suspensiones</span><span class="mq-tag">Website</span><span class="mq-tag">Branding</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://acercadellaollao.netlify.app/" target="_blank" rel="noopener">
-          <div class="mq-shot"><img src="../assets/ef36edb521558372be5b4917da759075.jpg" alt="Acerca de Llao Llao landing page" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/a96f2dd7abee07f255a720fb4ac4ceb3.webp" alt="Acerca de Llao Llao landing page" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">Acerca de Llao Llao</span><span class="mq-tag">Landing page</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://www.scoolinary.com/es/planes-promo2" target="_blank" rel="noopener">
-          <div class="mq-shot"><img src="../assets/b98ba2462ad432f6f794ee5d8c8ce57a.jpg" alt="Scoolinary pricing plans landing page" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/660efbae510a51a62027b641c39e563e.webp" alt="Scoolinary pricing plans landing page" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">Scoolinary</span><span class="mq-tag">Email marketing</span><span class="mq-tag">Landing page</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://ingenpatagonica.com.ar/" target="_blank" rel="noopener">
-          <div class="mq-shot"><img src="../assets/31af21e694db4b62e81b561c3084bb0b.jpg" alt="IngenPatagónica website homepage" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/7f7c17edd41cc51f67dff118cfc9a7b3.webp" alt="IngenPatagónica website homepage" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">IngenPatagónica</span><span class="mq-tag">Website</span><span class="mq-tag">Branding</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://altuelodge.com/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
-          <div class="mq-shot"><img src="../assets/8e7dccb1f047a2608655b485b02fff9e.jpg" alt="" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/752902e3f08e83c4e4b00cb6833891a6.webp" alt="" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">Altué Lodge</span><span class="mq-tag">Website</span><span class="mq-tag">Branding</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://haraslanora.netlify.app/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
-          <div class="mq-shot"><img src="../assets/35126c83df0efd6f3b874950a8a6ea65.jpg" alt="" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/23ac9e95f36a4b071e453db5ff980130.webp" alt="" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">Haras La Nora</span><span class="mq-tag">Website</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://gmrsuspensiones.com/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
-          <div class="mq-shot"><img src="../assets/29ee4431e3b28cd9bae87834a61155cb.jpg" alt="" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/934d381be42917cfec9596318cc2243f.webp" alt="" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">GMR Suspensiones</span><span class="mq-tag">Website</span><span class="mq-tag">Branding</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://acercadellaollao.netlify.app/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
-          <div class="mq-shot"><img src="../assets/ef36edb521558372be5b4917da759075.jpg" alt="" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/a96f2dd7abee07f255a720fb4ac4ceb3.webp" alt="" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">Acerca de Llao Llao</span><span class="mq-tag">Landing page</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://www.scoolinary.com/es/planes-promo2" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
-          <div class="mq-shot"><img src="../assets/b98ba2462ad432f6f794ee5d8c8ce57a.jpg" alt="" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/660efbae510a51a62027b641c39e563e.webp" alt="" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">Scoolinary</span><span class="mq-tag">Email marketing</span><span class="mq-tag">Landing page</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
           </div>
         </a>
         <a class="mq-item" href="https://ingenpatagonica.com.ar/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
-          <div class="mq-shot"><img src="../assets/31af21e694db4b62e81b561c3084bb0b.jpg" alt="" draggable="false"></div>
+          <div class="mq-shot"><img loading="lazy" decoding="async" width="420" height="175" src="../assets/7f7c17edd41cc51f67dff118cfc9a7b3.webp" alt="" draggable="false"></div>
           <div class="mq-body">
             <div class="mq-left"><span class="mq-title">IngenPatagónica</span><span class="mq-tag">Website</span><span class="mq-tag">Branding</span></div>
             <span class="mq-link" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"></path><path d="M19.5 4.5l-9 9"></path><path d="M18 14.6V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.4"></path></svg></span>
@@ -1008,7 +1016,7 @@
     <div class="footer-top">
       <div class="footer-brand">
         <div class="footer-lockup">
-          <img src="../assets/6cf5cf5d000fcc0f9f12cae9b76b6fcc.svg" alt="Malama Digital">
+          <img src="../assets/4d94316ec2d1e244dead14e666ae1bd9.svg" alt="Malama Digital">
           <span class="footer-wordmark">
             <span class="w1">MALAMA</span>
             <span class="w2">digital</span>
@@ -1055,9 +1063,9 @@
   <!-- /componente: footer -->
 
 </div>
-<script src="../js/vendor/gsap.min.js" defer></script>
-<script src="../js/vendor/ScrollTrigger.min.js" defer></script>
-<script src="../js/vendor/MotionPathPlugin.min.js" defer></script>
+<script src="../js/vendor/gsap-3.15.1/gsap.min.js" defer></script>
+<script src="../js/vendor/gsap-3.15.1/ScrollTrigger.min.js" defer></script>
+<script src="../js/vendor/gsap-3.15.1/MotionPathPlugin.min.js" defer></script>
 <script src="../js/home.js" defer></script>
 <script src="../js/animaciones.js" defer></script>
 <script src="../js/intro-horizonte.js" defer></script>
