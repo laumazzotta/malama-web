@@ -18,7 +18,8 @@
       var p = max > 0 ? Math.min(y / max, 1) : 0;
       bar.style.transform = 'scaleX(' + p + ')';
     }
-    if (stage && !reduced) stage.style.setProperty('--sy', (y * -0.06) + 'px');
+    /* parallax del escenario: solo mientras el hero se ve (fuera de pantalla obliga a repintar sin sentido) */
+    if (stage && !reduced && (!hero || y < hero.offsetTop + hero.offsetHeight)) stage.style.setProperty('--sy', (y * -0.06) + 'px');
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();

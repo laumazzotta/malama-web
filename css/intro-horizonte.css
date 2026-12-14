@@ -2,7 +2,7 @@
    Portada con el borde de un planeta y cuatro orbes (web, tienda, mails, marca).
    Al bajar, la portada se va, los orbes despegan y se acomodan en el riel
    (columna a la izquierda en escritorio, fila arriba en celular) y cada
-   problema entra con su solución. El movimiento lo maneja js/intro-horizonte.js.
+   problema entra con su solución. El movimiento lo maneja js/intro-horizonte.js (GSAP).
    Sin JS se ve como una lista simple de problemas. */
 
 .hz{position:relative;z-index:1;}
@@ -77,19 +77,39 @@
 .ilu-brand .aa span{font-family:var(--font-accent);font-weight:400;margin-left:8px;color:var(--ink-on-gradient-secondary);}
 
 /* ---------- escena animada (la activa el JS con .hz-on) ---------- */
-.hz.hz-on{height:860vh;height:860svh;}
+.hz.hz-on{height:820vh;height:820svh;}
 .hz-on .hz-escena{position:sticky;top:0;height:100vh;height:100svh;}
 .hz-on .hz-svg{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;}
 .hz-on .hz-amb{display:block;position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse 55% 45% at 72% 52%,rgba(125,7,242,.13),transparent 70%);}
 .hz-on .hz-escena::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.5));}
-.hz-on .hz-hero{position:absolute;left:0;right:0;top:var(--nav-h,72px);height:calc(var(--hz-horizonte,69%) - var(--nav-h,72px) - 24px);padding:0 24px;display:flex;flex-direction:column;justify-content:center;will-change:transform,opacity,filter;}
+.hz-on .hz-hero{position:absolute;left:0;right:0;top:var(--nav-h,72px);height:calc(var(--hz-horizonte,69%) - var(--nav-h,72px) - 24px);padding:0 24px;display:flex;flex-direction:column;justify-content:center;will-change:transform,opacity;}
 .hz-on .hz-sub,.hz-on .hz-baja{opacity:0;}
 .hz-on .hz-labs{display:block;position:absolute;inset:0;z-index:5;margin:0;padding:0;list-style:none;pointer-events:none;}
 .hz-labs li{position:absolute;left:0;top:0;font:600 13px/1 var(--font-display);letter-spacing:.01em;white-space:nowrap;color:var(--ink-on-gradient-secondary);opacity:0;}
 .hz-on .hz-pasos{position:absolute;inset:0;max-width:none;padding:0;}
-.hz-on .hz-paso{position:absolute;left:50%;top:var(--nav-h,72px);bottom:0;width:100%;max-width:1240px;transform:translateX(-50%);padding:24px 40px;visibility:hidden;}
-.hz-on .hz-paso.visible{visibility:visible;}
-.hz-on .dx-sol{will-change:transform,opacity,filter;}
+.hz-on .hz-paso{position:absolute;left:0;right:0;top:var(--nav-h,72px);bottom:0;width:100%;max-width:1240px;margin:0 auto;padding:24px 40px;visibility:hidden;}
+.hz-on .dx-sol,.hz-on .hz-m > span,.hz-on .dx-num,.hz-on .dx-det{will-change:transform,opacity;}
+
+/* capas que crea el JS: todo se mueve con transform/opacity */
+.hz-horizonte{position:absolute;inset:0;z-index:2;pointer-events:none;will-change:transform,opacity;}
+.hz-on .hz-brillo{will-change:opacity;}
+.hz-capa{position:absolute;inset:0;z-index:2;pointer-events:none;}
+.hz-riel{position:absolute;width:1.5px;margin-left:-.75px;border-radius:2px;background:rgba(241,241,241,.12);transform-origin:50% 0;will-change:transform;}
+.hz-riel-lleno{width:2px;margin-left:-1px;background:linear-gradient(180deg,#AB05F2,#7D07F2 33%,#5207F2 66%,#23D9B7);}
+.hz-movil .hz-riel{width:auto;height:1.5px;margin:-.75px 0 0;transform-origin:0 50%;}
+.hz-movil .hz-riel-lleno{height:2px;margin-top:-1px;background:linear-gradient(90deg,#AB05F2,#7D07F2 33%,#5207F2 66%,#23D9B7);}
+.hz-orbe,.hz-estela{position:absolute;left:0;top:0;will-change:transform;}
+.hz-orbe{--o:13px;--h:64px;width:0;height:0;}
+.hz-movil .hz-orbe{--o:11px;--h:54px;}
+.hz-orbe > div{position:absolute;border-radius:50%;}
+.hz-orbe-nucleo{width:var(--o);height:var(--o);margin:calc(var(--o) / -2) 0 0 calc(var(--o) / -2);background:var(--c);will-change:transform,opacity;}
+.hz-orbe-halo{width:var(--h);height:var(--h);margin:calc(var(--h) / -2) 0 0 calc(var(--h) / -2);background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 22%,transparent 68%);will-change:transform,opacity;}
+.hz-orbe-aro{width:12px;height:12px;margin:-6px 0 0 -6px;box-sizing:border-box;background:#0C0A11;border:1.5px solid rgba(241,241,241,.4);}
+.hz-movil .hz-orbe-aro{width:10px;height:10px;margin:-5px 0 0 -5px;}
+.hz-orbe > .hz-orbe-nombre{border-radius:0;top:38px;left:0;transform:translateX(-50%);white-space:nowrap;font:600 14px/1 var(--font-display, Nunito, sans-serif);color:#C5C5C5;}
+.hz-movil .hz-orbe > .hz-orbe-nombre{top:30px;font-size:12px;}
+.hz-estela{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;}
+.hz-movil .hz-estela{width:8px;height:8px;margin:-4px 0 0 -4px;}
 
 @media (max-width:900px){
   .hz-hero{padding:96px 24px 40px;}
