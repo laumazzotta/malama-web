@@ -3,8 +3,9 @@
      se dibuja el horizonte y aparecen los orbes.
    - Después, el scroll maneja una línea de tiempo (scrub suave):
      se pinta "no existe", se va la portada, los orbes vuelan al riel y
-     cada problema entra con su solución. Al soltar el scroll, la escena
-     se acomoda sola en el paso más cercano en la dirección del scroll.
+     cada problema entra con su solución. Cada tarjeta completa queda quieta
+     un tramo de scroll para leerla; al soltar el scroll, la escena se acomoda
+     sola en el paso más cercano (un toque chico no adelanta la placa).
    Rendimiento: solo se animan transform y opacity (las capas se mueven en
    la placa de video). Nada de desenfoques animados ni atributos de SVG por
    cuadro. Sin JS, sin GSAP o con "reducir movimiento", la sección queda como
@@ -20,6 +21,7 @@
   gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
   const NS = 'http://www.w3.org/2000/svg';
+  const BLANCO = 'rgba(241,241,241,1)', SIN_BLANCO = 'rgba(241,241,241,0)';
   const COLORES = ['#AB05F2', '#7D07F2', '#5207F2', '#23D9B7'];
   const CORTOS = (raiz.dataset.hzCortos || 'Web|Tienda|Mails|Marca').split('|');
 
@@ -28,6 +30,34 @@
   const hero = raiz.querySelector('.hz-hero');
   const titulo = hero.querySelector('h2');
   const lineas = Array.from(raiz.querySelectorAll('.hz-l > span'));
+
+  // "no existe": se separa en letras para pintarlas una a una. Las letras van ocultas
+  // para lectores de pantalla y una copia invisible conserva la frase entera.
+  const enfasis = titulo.querySelector('em');
+  const letras = [];
+  if (enfasis) {
+    const frase = enfasis.textContent;
+    enfasis.textContent = '';
+    const copia = document.createElement('span');
+    copia.className = 'hz-sr';
+    copia.textContent = frase;
+    const visibles = document.createElement('span');
+    visibles.setAttribute('aria-hidden', 'true');
+    frase.split(/(\s+)/).forEach((trozo) => {
+      if (!trozo) return;
+      if (/^\s+$/.test(trozo)) { visibles.appendChild(document.createTextNode(trozo)); return; }
+      const palabra = document.createElement('span');
+      palabra.className = 'hz-palabra'; // la palabra no se corta entre renglones
+      Array.from(trozo).forEach((c) => {
+        const l = document.createElement('span');
+        l.textContent = c;
+        palabra.appendChild(l);
+        letras.push(l);
+      });
+      visibles.appendChild(palabra);
+    });
+    enfasis.append(copia, visibles);
+  }
   const sub = raiz.querySelector('.hz-sub');
   const baja = raiz.querySelector('.hz-baja');
   const amb = raiz.querySelector('.hz-amb');
@@ -38,7 +68,17 @@
     tit: el.querySelector('.hz-m > span'),
     det: el.querySelector('.dx-det'),
     sol: el.querySelector('.dx-sol'),
+    // piezas de la ilustración, en orden del documento; la clase dice cómo entra cada una
+    ilu: Array.from(el.querySelectorAll('.dx-ilu .g, .dx-ilu .r, .dx-ilu .p, .dx-ilu .s')),
   }));
+  // cómo entra cada pieza de la ilustración (g: crece, r: sube, p: aparece, s: se desliza)
+  const ILU = {
+    g: { scaleX: 0, autoAlpha: 0.2, transformOrigin: '0% 50%' },
+    r: { y: 14, autoAlpha: 0 },
+    p: { scale: 0.4, autoAlpha: 0 },
+    s: { x: 24, autoAlpha: 0 },
+  };
+  const tipoIlu = (n) => ['g', 'p', 's', 'r'].find((c) => n.classList.contains(c));
   const nav = document.querySelector('.nav');
 
   // ---------- capas (se crean una sola vez) ----------
@@ -185,7 +225,7 @@
     const { movil, hund, HX, hy, P, caminos } = G;
     ctx = gsap.context(() => {
       // estado inicial
-      gsap.set(titulo, { '--hz-pinta': 0 });
+      gsap.set(letras, { color: BLANCO });
       gsap.set(lineas, { yPercent: 105 });
       gsap.set([sub, baja], { autoAlpha: 0, y: 12 });
       gsap.set(borde, { strokeDashoffset: G.largo });
@@ -209,6 +249,7 @@
         gsap.set(ps.tit, { yPercent: 105, autoAlpha: 1 });
         gsap.set(ps.det, { autoAlpha: 0, y: 18 });
         gsap.set(ps.sol, { autoAlpha: 0, y: 40, scale: 0.97 });
+        ps.ilu.forEach((n) => gsap.set(n, ILU[tipoIlu(n)]));
       });
 
       // el brillo del horizonte respira (solo opacidad: no repinta); se pausa fuera de pantalla
@@ -237,12 +278,14 @@
       tl = gsap.timeline({ defaults: { ease: 'power2.inOut', immediateRender: false } });
       tl.addLabel('portada', 0);
 
-      // 1. se pinta "no existe"
-      tl.fromTo(titulo, { '--hz-pinta': 0 }, { '--hz-pinta': 1, duration: 1.1 }, 0.05);
-      tl.addLabel('pintado', 1.25);
+      // 1. se pinta "no existe", letra a letra: cada una pasa del blanco al degradé
+      //    (el degradé está debajo, en el <em>; la letra solo pierde su color blanco)
+      tl.fromTo(letras, { color: BLANCO }, { color: SIN_BLANCO, duration: 0.55, ease: 'power1.inOut', stagger: 0.13 }, 0.1);
+      const finPintado = 0.1 + 0.55 + Math.max(0, letras.length - 1) * 0.13;
+      tl.addLabel('pintado', finPintado + 0.2);
 
       // 2. se va la portada, el horizonte baja y los orbes vuelan al riel
-      const S = 1.35;
+      const S = finPintado + 0.45; // un respiro con la frase ya pintada
       tl.fromTo(hero, { y: 0, scale: 1, autoAlpha: 1 }, { y: movil ? -110 : -140, scale: 0.94, autoAlpha: 0, duration: 1.1 }, S);
       tl.fromTo(capaH, { y: 0, autoAlpha: 1 }, { y: hund, autoAlpha: 0, duration: 1.3 }, S + 0.1);
       tl.fromTo(amb, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2, ease: 'power1.inOut' }, S + 1.0);
@@ -267,15 +310,25 @@
       });
 
       // 3. cada problema y su solución
-      const revelado = [];
       const entra = (ps, t) => {
         tl.set(ps.el, { autoAlpha: 1 }, t);
         tl.fromTo(ps.num, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, t);
         tl.fromTo(ps.tit, { yPercent: 105, autoAlpha: 1 }, { yPercent: 0, duration: 1, ease: 'expo.out' }, t + 0.06);
         tl.fromTo(ps.det, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, t + 0.2);
       };
+      // la tarjeta entra como un bloque y su ilustración se arma con un escalonado corto
+      // mientras termina de asentarse: todo en la misma línea de tiempo, siguiendo el scroll
       const solucion = (ps, t) => {
-        tl.fromTo(ps.sol, { autoAlpha: 0, y: 40, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: 'expo.out' }, t);
+        tl.fromTo(ps.sol, { autoAlpha: 0, y: 40, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.9, ease: 'expo.out' }, t);
+        ps.ilu.forEach((n, k) => {
+          const desde = ILU[tipoIlu(n)];
+          const hasta = { autoAlpha: 1, duration: 0.5, ease: tipoIlu(n) === 'p' ? 'back.out(1.8)' : 'expo.out' };
+          if ('scaleX' in desde) hasta.scaleX = 1;
+          if ('scale' in desde) hasta.scale = 1;
+          if ('x' in desde) hasta.x = 0;
+          if ('y' in desde) hasta.y = 0;
+          tl.fromTo(n, { ...desde }, hasta, t + 0.15 + k * 0.04);
+        });
       };
       const sale = (ps, t) => {
         const d = 0.55;
@@ -286,6 +339,7 @@
         tl.set(ps.el, { autoAlpha: 0 }, t + d + 0.05);
       };
 
+      const LECTURA = 1.3; // tramo quieto con la tarjeta completa, para leer
       let t = S + 1.95;
       pasos.forEach((ps, i) => {
         if (i > 0) {
@@ -296,15 +350,16 @@
           aEstado(tl, orbes[i], 'pendiente', 'activo', t + 0.2, 0.7);
           etiqueta(tl, i - 1, false, t + 0.1);
           etiqueta(tl, i, true, t + 0.2);
-          revelado[i - 1].fin = t + 0.2;
           t += 0.65;
         }
+        // el problema entra y la solución lo sigue enseguida: una sola parada por problema
         entra(ps, t);
-        tl.addLabel('p' + (i + 1), t + 1.05);
-        solucion(ps, t + 1.15);
-        revelado[i] = { ini: t + 1.45, fin: Infinity };
-        tl.addLabel('s' + (i + 1), t + 2.15);
-        t += 2.2;
+        solucion(ps, t + 0.45);
+        const completa = t + 1.35;
+        tl.to({}, { duration: LECTURA }, completa);
+        // la parada va en el medio de la pausa: hay que pasar la pausa y media transición para cambiar de placa
+        tl.addLabel('p' + (i + 1), completa + LECTURA / 2);
+        t = completa + LECTURA;
       });
       tl.to({}, { duration: 0.5 }, t); // un respiro antes de soltar la escena
 
@@ -314,11 +369,14 @@
         end: 'bottom bottom',
         animation: tl,
         scrub: 0.9,
-        snap: { snapTo: 'labelsDirectional', inertia: false, duration: { min: 0.35, max: 1.1 }, delay: 0.12, ease: 'power2.inOut' },
-        onUpdate: () => {
-          // las ilustraciones de cada solución arrancan (con sus keyframes CSS) cuando la tarjeta ya entró
+        snap: { snapTo: 'labels', inertia: false, duration: { min: 0.4, max: 1.2 }, delay: 0.25, ease: 'power2.inOut' },
+        // si se scrollea rápido y la portada no terminó, se completa ya: si no, sus tweens
+        // vuelven a mostrar los nombres de los orbes después de que el scroll los ocultó
+        onEnter: () => {
+          if (intro.progress() === 1) return;
+          intro.progress(1);
           const ahora = tl.time();
-          pasos.forEach((ps, i) => ps.el.classList.toggle('revelado', ahora >= revelado[i].ini && ahora < revelado[i].fin));
+          tl.time(0, true).time(ahora, true);
         },
       });
 
